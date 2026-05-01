@@ -359,6 +359,9 @@ function generateLeaves() {
       lightness: 36 + Math.random() * 10,
       plucked: false,
       pluckedAt: 0,
+      swayPhase: Math.random() * Math.PI * 2,
+      swaySpeed: 0.0009 + Math.random() * 0.0006,
+      swayAmp: 0.05 + Math.random() * 0.04,
     });
   }
   canvas._stem = stem;
@@ -458,6 +461,12 @@ function drawLeaf(leaf, now) {
     const dy = state.pinchPoint.y - leaf.stemY;
     angle = Math.atan2(dy, dx);
     length = Math.max(leaf.length * 0.85, Math.hypot(dx, dy));
+  } else {
+    const wind = 1 + Math.sin(now * 0.0016) * 0.4;
+    const t = now * leaf.swaySpeed + leaf.swayPhase;
+    const swayAngle = wind * leaf.swayAmp * (Math.sin(t) + 0.3 * Math.sin(t * 2.3));
+    angle = leaf.angle + swayAngle;
+    length = leaf.length * (1 + 0.015 * Math.sin(t * 1.7));
   }
 
   ctx.save();

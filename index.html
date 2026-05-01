@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1280">
+<title>풀잎점</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <aside id="history-panel">
+    <h2>최근 기록</h2>
+    <ul id="history-list"></ul>
+  </aside>
+
+  <main id="stage">
+    <section id="screen-start" class="screen active">
+      <div class="center">
+        <p class="prompt">어떤 고민이세요?</p>
+        <input id="concern-input" type="text" maxlength="60" placeholder="예: 오늘 매운 거 먹을까?" autofocus>
+        <p id="input-helper"></p>
+        <button id="start-button">시작하기</button>
+        <p class="hint">시작하면 웹캠을 켜고 풀잎을 띄울게요. 엄지+검지로 잎을 잡고 살짝 당기면 한 장씩 떨어져요.</p>
+      </div>
+    </section>
+
+    <section id="screen-pluck" class="screen">
+      <canvas id="leaf-canvas"></canvas>
+      <div id="alt-message"></div>
+      <div id="cam-wrap">
+        <video id="cam" autoplay playsinline muted></video>
+        <canvas id="cam-overlay"></canvas>
+      </div>
+      <div id="loading-hint">웹캠 준비 중…</div>
+    </section>
+
+    <section id="screen-result" class="screen">
+      <div class="center">
+        <div id="result-emoji"></div>
+        <h1 id="result-message"></h1>
+        <p id="result-concern"></p>
+        <button id="again-button">다시 점치기</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

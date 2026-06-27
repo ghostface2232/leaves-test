@@ -212,14 +212,34 @@ function detectAndProcess() {
   }
 }
 
+function leafSway(leaf, now) {
+  const wind = 1 + Math.sin(now * 0.0016) * 0.4;
+  const t = now * leaf.swaySpeed + leaf.swayPhase;
+  const swayAngle = wind * leaf.swayAmp * (Math.sin(t) + 0.3 * Math.sin(t * 2.3));
+  return {
+    angle: leaf.angle + swayAngle,
+    length: leaf.length * (1 + 0.015 * Math.sin(t * 1.7)),
+  };
+}
+
+function leafCentroid(leaf, now) {
+  const { angle, length } = leafSway(leaf, now);
+  return {
+    x: leaf.stemX + Math.cos(angle) * length * 0.55,
+    y: leaf.stemY + Math.sin(angle) * length * 0.55,
+  };
+}
+
 function onPinchStart() {
   if (!state.pinchPoint) return;
   const { x, y } = state.pinchPoint;
+  const now = performance.now();
   let best = null;
   let bestDist = Infinity;
   for (const leaf of state.leaves) {
     if (leaf.plucked) continue;
-    const d = Math.hypot(leaf.cx - x, leaf.cy - y);
+    const c = leafCentroid(leaf, now);
+    const d = Math.hypot(c.x - x, c.y - y);
     if (d < LEAF_HIT_RADIUS && d < bestDist) {
       best = leaf;
       bestDist = d;
@@ -359,6 +379,9 @@ function generateLeaves() {
       lightness: 36 + Math.random() * 10,
       plucked: false,
       pluckedAt: 0,
+      swayPhase: Math.random() * Math.PI * 2,
+      swaySpeed: 0.0009 + Math.random() * 0.0006,
+      swayAmp: 0.05 + Math.random() * 0.04,
     });
   }
   canvas._stem = stem;
@@ -458,6 +481,8 @@ function drawLeaf(leaf, now) {
     const dy = state.pinchPoint.y - leaf.stemY;
     angle = Math.atan2(dy, dx);
     length = Math.max(leaf.length * 0.85, Math.hypot(dx, dy));
+  } else {
+    ({ angle, length } = leafSway(leaf, now));
   }
 
   ctx.save();
